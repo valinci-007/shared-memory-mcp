@@ -19,12 +19,17 @@ memory over an open protocol**. A preference saved while coding in Cursor shapes
 ChatGPT, and a decision made in one project is found when you start the next.
 
 ```text
-Example. Session 1 (Claude Code, project A)     Session 2 (Claude Code, project B)
-> "I always use the standard library and        > "New script: total sales per region.
->  unittest. Please remember that."                 Follow my usual preferences."
-  → save_memory(... source="claude-code")          → search_memory("coding preferences")
-                                                   ← "standard library only", "unittest, not pytest"
-                                                   writes stdlib-only code with unittest tests
+Session 1 · Claude Code · project A
+> "I always use the standard library and unittest.
+>  Please remember that."
+  → save_memory(..., source="claude-code")
+
+Session 2 · Claude Code · project B
+> "New script: total sales per region.
+>  Follow my usual preferences."
+  → search_memory("coding preferences")
+  ← "standard library only", "unittest, not pytest"
+  writes stdlib-only code with unittest tests
 ```
 
 ## Architecture
@@ -73,7 +78,8 @@ git clone https://github.com/valinci-007/shared-memory-mcp.git
 cd shared-memory-mcp
 uv venv .venv
 uv pip install -e ".[dev]"
-.venv/bin/shared-memory-mcp --download-model   # once: fetches the ~64 MB embedding model
+# once: fetch the ~64 MB embedding model
+.venv/bin/shared-memory-mcp --download-model
 ```
 
 Clients run `/path/to/shared-memory-mcp/.venv/bin/shared-memory-mcp`. In the examples below,
@@ -116,7 +122,8 @@ Save as `~/Library/LaunchAgents/com.shared-memory-mcp.plist`, then run `launchct
 
 ```bash
 # stdio (setups B and C). For B, add: -e MEMORY_QDRANT_URL=http://localhost:6333
-claude mcp add --scope user shared-memory -- /path/to/shared-memory-mcp/.venv/bin/shared-memory-mcp
+claude mcp add --scope user shared-memory -- \
+  /path/to/shared-memory-mcp/.venv/bin/shared-memory-mcp
 
 # HTTP (setup A)
 claude mcp add --scope user --transport http shared-memory http://127.0.0.1:8765/mcp
@@ -127,11 +134,14 @@ instead (see the [real-session tests](#tested-with-real-agent-sessions-not-just-
 
 ```markdown
 # Shared memory
-- When I ask you to remember something, or tell you a lasting preference, fact or decision, save it with
-  the shared-memory `save_memory` tool (source "claude-code"), one self-contained fact per memory.
-  You may also keep your built-in notes, but the shared memory must always get it.
-- Before work where my preferences or earlier decisions could matter, check `search_memory` too.
-- If I change my mind, save the new version and delete the old one. Never save secrets.
+- When I ask you to remember something, or tell you a lasting preference,
+  fact or decision, save it with the shared-memory `save_memory` tool
+  (source "claude-code"), one self-contained fact per memory. You may also
+  keep your built-in notes, but the shared memory must always get it.
+- Before work where my preferences or earlier decisions could matter,
+  check `search_memory` too.
+- If I change my mind, save the new version and delete the old one.
+  Never save secrets.
 ```
 
 ## Connect Claude Desktop
@@ -168,7 +178,7 @@ ChatGPT connects from OpenAI's servers, so it needs a **public HTTPS URL** for t
 which means a tunnel. Because the URL is public, **set a token**.
 
 ```bash
-export MEMORY_HTTP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export MEMORY_HTTP_TOKEN="$(openssl rand -hex 24)"
 export MEMORY_ALLOWED_HOSTS="<your-tunnel-hostname>"     # e.g. abc123.ngrok-free.app
 .venv/bin/shared-memory-mcp --transport http
 cloudflared tunnel --url http://127.0.0.1:8765          # or: ngrok http 8765
@@ -204,8 +214,10 @@ Flags: `--transport stdio|http` (default `stdio`), `--host` (default `127.0.0.1`
 ## Tests
 
 ```bash
-.venv/bin/pytest                 # 42 tests, a few seconds once the model is downloaded
-.venv/bin/pytest -m "not slow"   # skip the real-model and subprocess tests
+# all 42 tests (a few seconds once the model is downloaded)
+.venv/bin/pytest
+# skip the real-model and subprocess tests
+.venv/bin/pytest -m "not slow"
 ```
 
 | File | Covers |
