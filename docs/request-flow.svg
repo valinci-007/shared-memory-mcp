@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How save_memory and search_memory work</title>
+  <style>
+    .h { fill: #111827; font-size: 22px; font-weight: 700; }
+    .t { fill: #111827; font-size: 14px; font-weight: 600; }
+    .s { fill: #4B5563; font-size: 12px; }
+    .lbl { fill: #374151; font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; }
+    .a { stroke: #6B7280; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="410" rx="16" fill="#FFFFFF"/>
+  <text x="30" y="44" class="h">How save and search work</text>
+
+  <!-- Save lane -->
+  <rect x="30" y="80" width="125" height="90" rx="10" fill="#FFF7ED" stroke="#EA580C"/>
+  <text x="92" y="130" class="mono" text-anchor="middle" style="fill:#9A3412">save_memory</text>
+  <path d="M155,125 L173,125" class="a"/>
+
+  <rect x="175" y="80" width="175" height="90" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="262" y="108" class="t" text-anchor="middle">1 · Validate</text>
+  <text x="262" y="132" class="s" text-anchor="middle">trim · max 20,000 chars</text>
+  <text x="262" y="150" class="s" text-anchor="middle">tags lowercased, deduped</text>
+  <path d="M350,125 L368,125" class="a"/>
+
+  <rect x="370" y="80" width="175" height="90" rx="10" fill="#F0F9FF" stroke="#0284C7"/>
+  <text x="457" y="108" class="t" text-anchor="middle">2 · Embed</text>
+  <text x="457" y="132" class="s" text-anchor="middle">fastembed embed()</text>
+  <text x="457" y="150" class="s" text-anchor="middle">→ 384-d vector</text>
+  <path d="M545,125 L563,125" class="a"/>
+
+  <rect x="565" y="80" width="175" height="90" rx="10" fill="#F5F3FF" stroke="#7C3AED"/>
+  <text x="652" y="108" class="t" text-anchor="middle">3 · Upsert</text>
+  <text x="652" y="132" class="s" text-anchor="middle">Qdrant point: UUID id,</text>
+  <text x="652" y="150" class="s" text-anchor="middle">vector + payload</text>
+  <path d="M740,125 L758,125" class="a"/>
+
+  <rect x="760" y="80" width="175" height="90" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="847" y="108" class="t" text-anchor="middle">4 · Return</text>
+  <text x="847" y="132" class="s" text-anchor="middle">{saved: {id, text, tags,</text>
+  <text x="847" y="150" class="s" text-anchor="middle">source, created_at}}</text>
+
+  <!-- Search lane -->
+  <rect x="30" y="230" width="125" height="90" rx="10" fill="#FFF7ED" stroke="#EA580C"/>
+  <text x="92" y="280" class="mono" text-anchor="middle" style="fill:#9A3412">search_memory</text>
+  <path d="M155,275 L173,275" class="a"/>
+
+  <rect x="175" y="230" width="175" height="90" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="262" y="258" class="t" text-anchor="middle">1 · Validate</text>
+  <text x="262" y="282" class="s" text-anchor="middle">top_k clamped to 1–50</text>
+  <text x="262" y="300" class="s" text-anchor="middle">tags / source filters</text>
+  <path d="M350,275 L368,275" class="a"/>
+
+  <rect x="370" y="230" width="175" height="90" rx="10" fill="#F0F9FF" stroke="#0284C7"/>
+  <text x="457" y="258" class="t" text-anchor="middle">2 · Embed query</text>
+  <text x="457" y="282" class="s" text-anchor="middle">query_embed() adds the</text>
+  <text x="457" y="300" class="s" text-anchor="middle">bge query prefix</text>
+  <path d="M545,275 L563,275" class="a"/>
+
+  <rect x="565" y="230" width="175" height="90" rx="10" fill="#F5F3FF" stroke="#7C3AED"/>
+  <text x="652" y="258" class="t" text-anchor="middle">3 · Vector search</text>
+  <text x="652" y="282" class="s" text-anchor="middle">cosine top-k, filtered</text>
+  <text x="652" y="300" class="s" text-anchor="middle">by tags (any) / source</text>
+  <path d="M740,275 L758,275" class="a"/>
+
+  <rect x="760" y="230" width="175" height="90" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="847" y="258" class="t" text-anchor="middle">4 · Return</text>
+  <text x="847" y="282" class="s" text-anchor="middle">best match first, each</text>
+  <text x="847" y="300" class="s" text-anchor="middle">with a similarity score</text>
+
+  <text x="480" y="368" class="lbl" text-anchor="middle">Both paths run off the event loop in a worker thread and share one lock,</text>
+  <text x="480" y="386" class="lbl" text-anchor="middle">because embedded Qdrant is not safe for concurrent use.</text>
+</svg>

@@ -1,0 +1,21 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local config and secrets
+.env
+
+# Local data, in case MEMORY_DATA_DIR / MEMORY_MODEL_DIR point inside the repo
+qdrant/
+models/
+.shared-memory-mcp/
+
+# Logs and OS files
+*.log
+.DS_Store
